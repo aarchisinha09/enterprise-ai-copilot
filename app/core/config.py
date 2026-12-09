@@ -17,11 +17,28 @@ load_dotenv()
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
+def _get_setting(key: str, default: str = "") -> str:
+    """Read from environment variables first, falling back to Streamlit secrets."""
+    value = os.getenv(key)
+    if value:
+        return value
+    try:
+        import streamlit as st
+
+        if key in st.secrets:
+            return str(st.secrets[key])
+    except Exception:
+        pass
+    return default
+
+
 @dataclass(frozen=True)
 class Settings:
     # ── LLM ──────────────────────────────────────────────────────────────────
-    openrouter_api_key: str = field(default_factory=lambda: os.getenv("OPENROUTER_API_KEY", ""))
-    llm_model: str = field(default_factory=lambda: os.getenv("LLM_MODEL", "google/gemini-3.6-flash"))
+    openrouter_api_key: str = field(default_factory=lambda: _get_setting("OPENROUTER_API_KEY", ""))
+    llm_model: str = field(
+        default_factory=lambda: _get_setting("LLM_MODEL", "google/gemini-3.6-flash")
+    )
 
     # ── Embeddings ────────────────────────────────────────────────────────────
     embedding_model: str = field(
