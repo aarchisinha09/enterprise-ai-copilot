@@ -5,6 +5,7 @@ Run with:
     streamlit run app/ui/app.py
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -14,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 import streamlit as st
 
 from app.agent.runner import run_agent
+from app.core.config import _get_setting
 from app.core.exceptions import CopilotError
 from app.core.logging import get_logger
 
@@ -55,6 +57,17 @@ with st.sidebar:
         st.markdown(f"• *{example}*")
 
     st.divider()
+    if not _get_setting("OPENROUTER_API_KEY"):
+        api_key_input = st.text_input(
+            "🔑 OpenRouter API Key",
+            type="password",
+            placeholder="sk-or-v1-...",
+            help="Not found in Secrets — paste your key here for this session.",
+        )
+        if api_key_input:
+            os.environ["OPENROUTER_API_KEY"] = api_key_input.strip()
+        st.divider()
+
     if st.button("🗑️ Clear Conversation", use_container_width=True):
         st.session_state.messages = []
         st.rerun()

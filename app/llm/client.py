@@ -8,7 +8,8 @@ from typing import Sequence
 
 from langchain_openai import ChatOpenAI
 
-from app.core.config import settings
+from app.core.config import _get_setting, settings
+from app.core.exceptions import ConfigurationError
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
@@ -16,10 +17,17 @@ logger = get_logger(__name__)
 
 def get_llm() -> ChatOpenAI:
     """Return a configured OpenRouter LLM instance."""
-    logger.debug("Initialising LLM client | model=%s via OpenRouter", settings.llm_model)
+    api_key = _get_setting("OPENROUTER_API_KEY", settings.openrouter_api_key)
+    if not api_key:
+        raise ConfigurationError(
+            "OPENROUTER_API_KEY is not set. Add it in Streamlit Cloud Settings → Secrets "
+            "or enter it in the sidebar."
+        )
+    llm_model = _get_setting("LLM_MODEL", settings.llm_model)
+    logger.debug("Initialising LLM client | model=%s via OpenRouter", llm_model)
     return ChatOpenAI(
-        model=settings.llm_model,
-        api_key=settings.openrouter_api_key,
+        model=llm_model,
+        api_key=api_key,
         base_url="https://openrouter.ai/api/v1",
         max_tokens=1024,
     )

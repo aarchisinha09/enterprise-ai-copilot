@@ -20,13 +20,25 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 def _get_setting(key: str, default: str = "") -> str:
     """Read from environment variables first, falling back to Streamlit secrets."""
     value = os.getenv(key)
-    if value:
-        return value
+    if value and value.strip():
+        return value.strip()
     try:
         import streamlit as st
 
-        if key in st.secrets:
-            return str(st.secrets[key])
+        secrets = st.secrets
+        # 1. Exact top-level match
+        if key in secrets and str(secrets[key]).strip():
+            return str(secrets[key]).strip()
+        # 2. Case-insensitive top-level or nested section match
+        key_lower = key.lower()
+        for k, v in secrets.items():
+            if str(k).strip().lower() == key_lower and not isinstance(v, dict):
+                if str(v).strip():
+                    return str(v).strip()
+            elif isinstance(v, dict):
+                for nk, nv in v.items():
+                    if str(nk).strip().lower() == key_lower and str(nv).strip():
+                        return str(nv).strip()
     except Exception:
         pass
     return default
@@ -77,6 +89,5 @@ class Settings:
             )
 
 
-# Singleton — loaded once at import time
+# Singleton — loaded once at import time (validated lazily on LLM use so UI never crashes on boot)
 settings = Settings()
-settings.validate()
