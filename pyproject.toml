@@ -1,0 +1,23 @@
+[project]
+name = "enterprise-ai-copilot"
+version = "0.1.0"
+description = "Enterprise AI Operations Copilot combining RAG with dynamic tool calling"
+readme = "README.md"
+authors = [
+    { name = "Aarchi Sinha" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "langchain",
+    "langchain-openai",
+    "langchain-community",
+    "langchain-chroma",
+    "langchain-huggingface",
+    "langchain-text-splitters",
+    "chromadb",
+    "sentence-transformers",
+    "python-dotenv",
+    "streamlit",
+    "pytest==8.1.1",
+    "pytest-mock==3.14.0",
+]
